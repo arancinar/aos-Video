@@ -208,6 +208,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
     private static final int DIALOG_NOT_ENOUGHT_SPACE = 9;
     private static final int DIALOG_AUDIO_SPEED = 10;
     private static final int DIALOG_ZOOM = 11;
+    private static final int DIALOG_INSERT_DIRECTORY = 12;
 
     // accessed from SubtitleSettingsDialog
     public static final String KEY_SUBTITLE_BG_OPACITY = SubtitleManager.KEY_BG_OPACITY;
@@ -3470,6 +3471,19 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
                         .setCancelable(false)
                         .create();
                 break;
+            case DIALOG_INSERT_DIRECTORY:
+                mDialog = new AlertDialog.Builder(this)
+                        .setTitle(R.string.player_err_insert_directory)
+                        .setMessage(getString(R.string.player_err_insert_directory_path,
+                                getMissingLocalDirectory()))
+                        .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface dialog, int whichButton) {
+                                finish();
+                            }
+                        })
+                        .setCancelable(false)
+                        .create();
+                break;
             case DIALOG_ERROR:
                 if (mErrorCode == IMediaPlayer.MEDIA_ERROR_VE_VIDEO_NOT_ALLOWED) {
                     mDialog = new AlertDialog.Builder(this)
@@ -3831,6 +3845,36 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
 
         File file = metadata.getFile();
         return file != null && file.exists();
+    }
+
+    private String getMissingLocalDirectory() {
+        VideoMetadata metadata = mPlayer != null ? mPlayer.getVideoMetadata() : null;
+        File file = metadata != null ? metadata.getFile() : null;
+        String path = getMissingDirectoryPath(mUri, file);
+        return TextUtils.isEmpty(path) ? getString(R.string.player_err_unknown) : path;
+    }
+
+    static String getMissingDirectoryPath(Uri uri, File file) {
+        String path;
+        if (uri != null) {
+            String scheme = uri.getScheme();
+            if (scheme != null && !"file".equals(scheme)) {
+                return uri.toString();
+            }
+            path = uri.getPath();
+        } else {
+            path = null;
+        }
+
+        if (TextUtils.isEmpty(path) && file != null) {
+            path = file.getPath();
+        }
+        if (TextUtils.isEmpty(path)) {
+            return null;
+        }
+
+        File directory = new File(path).getParentFile();
+        return directory != null ? directory.getPath() : path;
     }
 
     private int getBookmarkPosition() {
@@ -4638,6 +4682,8 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
             if (isFinishing())
                 return true;
             log.warn("onError: {}, {}", errorCode, errorQualCode);
+            boolean insertDirectory = mPlayer != null && mPlayer.isLocalVideo()
+                    && mPlayer.checkCurrentFileExists() == 0;
 
             if (errorCode == IMediaPlayer.MEDIA_ERROR_VE_FILE_ERROR
                     && !mPlayer.isLocalVideo()
@@ -4665,7 +4711,9 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
             mErrorMsg = msg;
 
             stopDialog();
-            if (mErrorCode == IMediaPlayer.MEDIA_ERROR_VE_VIDEO_NOT_SUPPORTED) {
+            if (insertDirectory) {
+                myShowDialog(DIALOG_INSERT_DIRECTORY);
+            } else if (mErrorCode == IMediaPlayer.MEDIA_ERROR_VE_VIDEO_NOT_SUPPORTED) {
                 VideoTrack vt = mPlayer.getVideoMetadata().getVideoTrack();
                 mErrorMsg = vt != null ? vt.format : "unknown";
                 myShowDialog(DIALOG_CODEC_NOT_SUPPORTED);

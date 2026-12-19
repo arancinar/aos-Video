@@ -378,6 +378,8 @@
     <string name="player_err_cantplayvideo">Cannot play video</string>
     <string name="player_err_cantplaysound">Cannot play audio track</string>
     <string name="player_err_file">The Video file doesn\'t exist.</string>
+    <string name="player_err_insert_directory">INSERT Directory</string>
+    <string name="player_err_insert_directory_path">Connect the drive containing:\n%1$s</string>
     <string name="player_err_sizetoobig">Video size too big</string>
     <string name="player_err_unknown">Unknown error.</string>
     <string name="player_err_critical">Media player error.</string>
