@@ -11,7 +11,9 @@ import org.robolectric.annotation.Config;
 import java.io.File;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(application = Application.class, manifest = Config.NONE, sdk = 30)
@@ -65,5 +67,21 @@ public class MissingMediaLocationTest {
         Uri uri = Uri.fromFile(new File("/storage/emulated/0/Movies/video.mkv"));
 
         assertNull(PlayerActivity.getMissingDriveIdentifier(uri, null));
+        assertFalse(PlayerActivity.shouldPromptForMissingLocalMedia(true, -1, uri, null));
+    }
+
+    @Test
+    public void missingDrivePromptsWhenPlayerCannotReportFileExistence() {
+        Uri uri = Uri.parse("/storage/NOVA-MISSING-TEST/Movies/video.mkv");
+
+        assertTrue(PlayerActivity.shouldPromptForMissingLocalMedia(true, -1, uri, null));
+    }
+
+    @Test
+    public void unavailablePlayerFileCheckStillUsesTheMissingStateForLocalItems() {
+        Uri uri = Uri.parse("content://media/external/video/media/42");
+
+        assertTrue(PlayerActivity.shouldPromptForMissingLocalMedia(true, 0, uri, null));
+        assertFalse(PlayerActivity.shouldPromptForMissingLocalMedia(false, 0, uri, null));
     }
 }

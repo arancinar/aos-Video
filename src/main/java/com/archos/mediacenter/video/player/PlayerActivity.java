@@ -3891,6 +3891,14 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
                 ? null : volume;
     }
 
+    static boolean shouldPromptForMissingLocalMedia(boolean localVideo, int existsState,
+            Uri uri, File file) {
+        if (!localVideo) return false;
+        if (existsState == 0) return true;
+        String drive = getMissingDriveIdentifier(uri, file);
+        return !TextUtils.isEmpty(drive) && !new File("/storage", drive).exists();
+    }
+
     private static String getMissingLocalPath(Uri uri, File file) {
         String path = null;
         if (uri != null) {
@@ -4710,8 +4718,9 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
             if (isFinishing())
                 return true;
             log.warn("onError: {}, {}", errorCode, errorQualCode);
-            boolean insertDirectory = mPlayer != null && mPlayer.isLocalVideo()
-                    && mPlayer.checkCurrentFileExists() == 0;
+            boolean insertDirectory = mPlayer != null && shouldPromptForMissingLocalMedia(
+                    mPlayer.isLocalVideo(), mPlayer.checkCurrentFileExists(), mUri,
+                    getMissingLocalFile());
 
             if (errorCode == IMediaPlayer.MEDIA_ERROR_VE_FILE_ERROR
                     && !mPlayer.isLocalVideo()
