@@ -3471,9 +3471,13 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
                         .setCancelable(false)
                         .create();
                 break;
-            case DIALOG_INSERT_DIRECTORY:
+            case DIALOG_INSERT_DIRECTORY: {
+                String drive = getMissingLocalDriveIdentifier();
+                String title = TextUtils.isEmpty(drive)
+                        ? getString(R.string.player_err_insert_directory)
+                        : getString(R.string.player_err_insert_drive, drive);
                 mDialog = new AlertDialog.Builder(this)
-                        .setTitle(R.string.player_err_insert_directory)
+                        .setTitle(title)
                         .setMessage(getString(R.string.player_err_insert_directory_path,
                                 getMissingLocalDirectory()))
                         .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
@@ -3484,6 +3488,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
                         .setCancelable(false)
                         .create();
                 break;
+            }
             case DIALOG_ERROR:
                 if (mErrorCode == IMediaPlayer.MEDIA_ERROR_VE_VIDEO_NOT_ALLOWED) {
                     mDialog = new AlertDialog.Builder(this)
@@ -3848,33 +3853,56 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
     }
 
     private String getMissingLocalDirectory() {
-        VideoMetadata metadata = mPlayer != null ? mPlayer.getVideoMetadata() : null;
-        File file = metadata != null ? metadata.getFile() : null;
-        String path = getMissingDirectoryPath(mUri, file);
+        String path = getMissingDirectoryPath(mUri, getMissingLocalFile());
         return TextUtils.isEmpty(path) ? getString(R.string.player_err_unknown) : path;
     }
 
-    static String getMissingDirectoryPath(Uri uri, File file) {
-        String path;
-        if (uri != null) {
-            String scheme = uri.getScheme();
-            if (scheme != null && !"file".equals(scheme)) {
-                return uri.toString();
-            }
-            path = uri.getPath();
-        } else {
-            path = null;
-        }
+    private String getMissingLocalDriveIdentifier() {
+        return getMissingDriveIdentifier(mUri, getMissingLocalFile());
+    }
 
-        if (TextUtils.isEmpty(path) && file != null) {
-            path = file.getPath();
-        }
+    private File getMissingLocalFile() {
+        VideoMetadata metadata = mPlayer != null ? mPlayer.getVideoMetadata() : null;
+        return metadata != null ? metadata.getFile() : null;
+    }
+
+    static String getMissingDirectoryPath(Uri uri, File file) {
+        String path = getMissingLocalPath(uri, file);
         if (TextUtils.isEmpty(path)) {
-            return null;
+            return uri != null ? uri.toString() : null;
         }
 
         File directory = new File(path).getParentFile();
         return directory != null ? directory.getPath() : path;
+    }
+
+    static String getMissingDriveIdentifier(Uri uri, File file) {
+        String path = getMissingLocalPath(uri, file);
+        if (TextUtils.isEmpty(path) || !path.startsWith("/storage/")) {
+            return null;
+        }
+
+        int volumeStart = "/storage/".length();
+        int volumeEnd = path.indexOf('/', volumeStart);
+        String volume = volumeEnd >= 0
+                ? path.substring(volumeStart, volumeEnd)
+                : path.substring(volumeStart);
+        return TextUtils.isEmpty(volume) || "emulated".equals(volume) || "self".equals(volume)
+                ? null : volume;
+    }
+
+    private static String getMissingLocalPath(Uri uri, File file) {
+        String path = null;
+        if (uri != null) {
+            String scheme = uri.getScheme();
+            if (scheme == null || "file".equals(scheme)) {
+                path = uri.getPath();
+            }
+        }
+        if (TextUtils.isEmpty(path) && file != null) {
+            path = file.getPath();
+        }
+        return path;
     }
 
     private int getBookmarkPosition() {

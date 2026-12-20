@@ -11,6 +11,7 @@ import org.robolectric.annotation.Config;
 import java.io.File;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(application = Application.class, manifest = Config.NONE, sdk = 30)
@@ -21,6 +22,7 @@ public class MissingMediaLocationTest {
 
         assertEquals("/storage/ABCD-1234/Movies",
                 PlayerActivity.getMissingDirectoryPath(uri, null));
+        assertEquals("ABCD-1234", PlayerActivity.getMissingDriveIdentifier(uri, null));
     }
 
     @Test
@@ -37,6 +39,17 @@ public class MissingMediaLocationTest {
 
         assertEquals("/storage/ABCD-1234/Movies",
                 PlayerActivity.getMissingDirectoryPath(null, file));
+        assertEquals("ABCD-1234", PlayerActivity.getMissingDriveIdentifier(null, file));
+    }
+
+    @Test
+    public void contentUriUsesThePlayersLocalFilePathWhenAvailable() {
+        Uri uri = Uri.parse("content://media/external/video/media/42");
+        File file = new File("/storage/ABCD-1234/Movies/video.mkv");
+
+        assertEquals("/storage/ABCD-1234/Movies",
+                PlayerActivity.getMissingDirectoryPath(uri, file));
+        assertEquals("ABCD-1234", PlayerActivity.getMissingDriveIdentifier(uri, file));
     }
 
     @Test
@@ -44,5 +57,13 @@ public class MissingMediaLocationTest {
         Uri uri = Uri.parse("content://media/external/video/media/42");
 
         assertEquals(uri.toString(), PlayerActivity.getMissingDirectoryPath(uri, null));
+        assertNull(PlayerActivity.getMissingDriveIdentifier(uri, null));
+    }
+
+    @Test
+    public void internalEmulatedStorageIsNotReportedAsARemovableDrive() {
+        Uri uri = Uri.fromFile(new File("/storage/emulated/0/Movies/video.mkv"));
+
+        assertNull(PlayerActivity.getMissingDriveIdentifier(uri, null));
     }
 }
