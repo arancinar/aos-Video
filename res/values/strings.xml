@@ -380,6 +380,7 @@
     <string name="player_err_file">The Video file doesn\'t exist.</string>
     <string name="player_err_insert_directory">INSERT Directory</string>
     <string name="player_err_insert_drive">INSERT DRIVE %1$s</string>
+    <string name="player_err_insert_drive_message">Connect drive %1$s to play this video.</string>
     <string name="player_err_insert_directory_path">Connect the drive containing:\n%1$s</string>
     <string name="player_err_sizetoobig">Video size too big</string>
     <string name="player_err_unknown">Unknown error.</string>

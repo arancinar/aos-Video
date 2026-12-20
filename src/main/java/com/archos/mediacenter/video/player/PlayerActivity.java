@@ -109,6 +109,7 @@ import com.archos.environment.ArchosFeatures;
 import com.archos.environment.ArchosIntents;
 import com.archos.environment.ArchosUtils;
 import com.archos.environment.NetworkState;
+import com.archos.filecorelibrary.ExtStorageManager;
 import com.archos.filecorelibrary.FileUtils;
 import com.archos.mediacenter.utils.MediaUtils;
 import com.archos.mediacenter.utils.introdb.IntroSegments;
@@ -3473,14 +3474,17 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
                         .create();
                 break;
             case DIALOG_INSERT_DIRECTORY: {
-                String drive = getMissingLocalDriveIdentifier();
+                String drive = getMissingLocalDriveName();
                 String title = TextUtils.isEmpty(drive)
                         ? getString(R.string.player_err_insert_directory)
                         : getString(R.string.player_err_insert_drive, drive);
+                String message = TextUtils.isEmpty(drive)
+                        ? getString(R.string.player_err_insert_directory_path,
+                                getMissingLocalDirectory())
+                        : getString(R.string.player_err_insert_drive_message, drive);
                 mDialog = new AlertDialog.Builder(this)
                         .setTitle(title)
-                        .setMessage(getString(R.string.player_err_insert_directory_path,
-                                getMissingLocalDirectory()))
+                        .setMessage(message)
                         .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
                             public void onClick(DialogInterface dialog, int whichButton) {
                                 finish();
@@ -3858,8 +3862,8 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
         return TextUtils.isEmpty(path) ? getString(R.string.player_err_unknown) : path;
     }
 
-    private String getMissingLocalDriveIdentifier() {
-        return getMissingDriveIdentifier(mUri, getMissingLocalFile());
+    private String getMissingLocalDriveName() {
+        return getMissingDriveName(mUri, getMissingLocalFile());
     }
 
     private File getMissingLocalFile() {
@@ -3890,6 +3894,13 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
                 : path.substring(volumeStart);
         return TextUtils.isEmpty(volume) || "emulated".equals(volume) || "self".equals(volume)
                 ? null : volume;
+    }
+
+    public static String getMissingDriveName(Uri uri, File file) {
+        String drive = getMissingDriveIdentifier(uri, file);
+        if (TextUtils.isEmpty(drive)) return null;
+        String path = new File("/storage", drive).getPath();
+        return ExtStorageManager.getExtStorageManager().getVolumeLabel(path);
     }
 
     public static boolean shouldPromptForMissingLocalMedia(boolean localVideo, int existsState,

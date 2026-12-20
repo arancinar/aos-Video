@@ -2283,15 +2283,18 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset imple
             return;
         }
 
-        String drive = PlayerActivity.getMissingDriveIdentifier(uri, null);
+        String drive = PlayerActivity.getMissingDriveName(uri, null);
         String directory = PlayerActivity.getMissingDirectoryPath(uri, null);
         String title = drive == null
                 ? activity.getString(R.string.player_err_insert_directory)
                 : activity.getString(R.string.player_err_insert_drive, drive);
+        String message = drive == null
+                ? activity.getString(R.string.player_err_insert_directory_path,
+                        directory != null ? directory : activity.getString(R.string.player_err_unknown))
+                : activity.getString(R.string.player_err_insert_drive_message, drive);
         new AlertDialog.Builder(activity)
                 .setTitle(title)
-                .setMessage(activity.getString(R.string.player_err_insert_directory_path,
-                        directory != null ? directory : activity.getString(R.string.player_err_unknown)))
+                .setMessage(message)
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
     }
