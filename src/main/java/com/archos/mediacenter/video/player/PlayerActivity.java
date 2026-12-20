@@ -3867,7 +3867,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
         return metadata != null ? metadata.getFile() : null;
     }
 
-    static String getMissingDirectoryPath(Uri uri, File file) {
+    public static String getMissingDirectoryPath(Uri uri, File file) {
         String path = getMissingLocalPath(uri, file);
         if (TextUtils.isEmpty(path)) {
             return uri != null ? uri.toString() : null;
@@ -3877,7 +3877,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
         return directory != null ? directory.getPath() : path;
     }
 
-    static String getMissingDriveIdentifier(Uri uri, File file) {
+    public static String getMissingDriveIdentifier(Uri uri, File file) {
         String path = getMissingLocalPath(uri, file);
         if (TextUtils.isEmpty(path) || !path.startsWith("/storage/")) {
             return null;
@@ -3892,7 +3892,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
                 ? null : volume;
     }
 
-    static boolean shouldPromptForMissingLocalMedia(boolean localVideo, int existsState,
+    public static boolean shouldPromptForMissingLocalMedia(boolean localVideo, int existsState,
             Uri uri, File file) {
         String drive = getMissingDriveIdentifier(uri, file);
         if (!TextUtils.isEmpty(drive) && isStorageVolumeUnavailable(drive)) return true;

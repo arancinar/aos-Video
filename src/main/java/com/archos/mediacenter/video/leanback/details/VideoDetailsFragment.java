@@ -851,14 +851,14 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset imple
                 if (isFilePlayable) {
                     startAds(REQUEST_CODE_LOCAL_RESUME_AFTER_ADS_ACTIVITY);
                 } else {
-                    Toast.makeText(getActivity(), R.string.player_err_cantplayvideo, Toast.LENGTH_SHORT).show();
+                    showCannotPlayVideoOrInsertDrive();
                 }
             }
             if (action.getId() == VideoActionAdapter.ACTION_RESUME) {
                 if (isFilePlayable) {
                     startAds(REQUEST_CODE_RESUME_AFTER_ADS_ACTIVITY);
                 } else {
-                    Toast.makeText(getActivity(), R.string.player_err_cantplayvideo, Toast.LENGTH_SHORT).show();
+                    showCannotPlayVideoOrInsertDrive();
                 }
             }
             if (action.getId() == VideoActionAdapter.ACTION_REMOTE_RESUME) {
@@ -868,7 +868,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset imple
                 if (isFilePlayable) {
                     startAds(REQUEST_CODE_PLAY_FROM_BEGIN_AFTER_ADS_ACTIVITY);
                 } else {
-                    Toast.makeText(getActivity(), R.string.player_err_cantplayvideo, Toast.LENGTH_SHORT).show();
+                    showCannotPlayVideoOrInsertDrive();
                 }
             }
             else if (action.getId() == VideoActionAdapter.ACTION_LIST_EPISODES) {
@@ -2273,6 +2273,29 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset imple
         PlayUtils.startVideo(getActivity(), mVideo, resume, false,resumePos, this, getActivity().getIntent().getLongExtra(EXTRA_LIST_ID, -1));
     }
 
+    private void showCannotPlayVideoOrInsertDrive() {
+        Activity activity = getActivity();
+        if (activity == null) return;
+
+        Uri uri = mVideo != null ? mVideo.getFileUri() : null;
+        if (!PlayerActivity.shouldPromptForMissingLocalMedia(false, -1, uri, null)) {
+            Toast.makeText(activity, R.string.player_err_cantplayvideo, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String drive = PlayerActivity.getMissingDriveIdentifier(uri, null);
+        String directory = PlayerActivity.getMissingDirectoryPath(uri, null);
+        String title = drive == null
+                ? activity.getString(R.string.player_err_insert_directory)
+                : activity.getString(R.string.player_err_insert_drive, drive);
+        new AlertDialog.Builder(activity)
+                .setTitle(title)
+                .setMessage(activity.getString(R.string.player_err_insert_directory_path,
+                        directory != null ? directory : activity.getString(R.string.player_err_unknown)))
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
     /** Saves a Poster as default poster for a video and update the current poster */
     private class PosterSaverTask {
         private final int mSeason;
@@ -2666,7 +2689,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset imple
                 if (isFilePlayable) {
                     startAds(REQUEST_CODE_RESUME_AFTER_ADS_ACTIVITY);
                 } else {
-                    Toast.makeText(getActivity(), R.string.player_err_cantplayvideo, Toast.LENGTH_SHORT).show();
+                    showCannotPlayVideoOrInsertDrive();
                 }
                 break;
             case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
