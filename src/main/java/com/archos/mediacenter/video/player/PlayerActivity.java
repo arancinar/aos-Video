@@ -48,6 +48,7 @@ import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
@@ -3893,10 +3894,17 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
 
     static boolean shouldPromptForMissingLocalMedia(boolean localVideo, int existsState,
             Uri uri, File file) {
-        if (!localVideo) return false;
-        if (existsState == 0) return true;
         String drive = getMissingDriveIdentifier(uri, file);
-        return !TextUtils.isEmpty(drive) && !new File("/storage", drive).exists();
+        if (!TextUtils.isEmpty(drive) && isStorageVolumeUnavailable(drive)) return true;
+        return localVideo && existsState == 0;
+    }
+
+    private static boolean isStorageVolumeUnavailable(String drive) {
+        File root = new File("/storage", drive);
+        String state = Environment.getExternalStorageState(root);
+        boolean mounted = Environment.MEDIA_MOUNTED.equals(state)
+                || Environment.MEDIA_MOUNTED_READ_ONLY.equals(state);
+        return !mounted || !root.exists();
     }
 
     private static String getMissingLocalPath(Uri uri, File file) {

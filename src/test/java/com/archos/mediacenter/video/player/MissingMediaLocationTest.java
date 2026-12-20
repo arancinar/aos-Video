@@ -74,7 +74,7 @@ public class MissingMediaLocationTest {
     public void missingDrivePromptsWhenPlayerCannotReportFileExistence() {
         Uri uri = Uri.parse("/storage/NOVA-MISSING-TEST/Movies/video.mkv");
 
-        assertTrue(PlayerActivity.shouldPromptForMissingLocalMedia(true, -1, uri, null));
+        assertTrue(PlayerActivity.shouldPromptForMissingLocalMedia(false, -1, uri, null));
     }
 
     @Test
